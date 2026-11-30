@@ -1,0 +1,34 @@
+---
+name: claude-wrapped
+description: Build the user's "Wrapped" year-in-review for Claude Code — hours together, streaks, peak hour, top tools, languages, tokens and an agent personality — as an animated story page plus a 9:16 story image and MP4 to post on Instagram / Facebook. Use when the user asks for their Claude Code wrapped, year in review, usage story, stats to share, or "show my wrapped".
+---
+
+# Claude Wrapped
+
+Turns the local Claude Code session logs (`~/.claude/projects/*/*.jsonl`) into a 9-slide story (one HTML page, no
+build, three.js via CDN) and, optionally, a 1080×1920 MP4 and story PNG.
+
+## Workflow
+
+Paths are relative to this skill's folder (`${CLAUDE_PLUGIN_ROOT}/skills/claude-wrapped` as a plugin,
+`~/.claude/skills/claude-wrapped` when copied by hand). Never write into the skill folder.
+
+1. **Generate** – `python3 <skill>/scripts/wrapped.py --out ./claude-wrapped` (this calendar year; `--all` for every
+   session still on disk, `--year 2025` for another year, `--demo` for fake data). It copies `template/index.html`,
+   writes `data.js` (aggregate numbers only) and opens the page. Tell the user the headline numbers it prints.
+2. **Video / story image** (if asked to share or post) – `python3 <skill>/scripts/wrapped.py --out ./claude-wrapped --video --no-open`.
+   Needs `pip install playwright` (it reuses the installed Chrome) and `ffmpeg`. Writes `claude-wrapped.mp4`
+   (≈34 s, under Instagram's 60 s story limit) and `claude-wrapped-story.png`. Without them, point the user to the
+   page's last slide: 📱 Story image, 🎬 Record story video (Chrome asks to share the tab once).
+3. **Getting it to the phone** – AirDrop the MP4, or on macOS import it into Photos
+   (`osascript -e 'tell application "Photos" to import {POSIX file "<abs path>"}'`) so iCloud Photos syncs it.
+   Suggest adding music inside Instagram / Facebook rather than baking a song into the file (copyright).
+
+## Rules
+
+- **Privacy:** `collect.py` must keep returning numbers only — never prompt/reply text, file names, paths or
+  project names. File types come from extensions. Don't upload `data.js` anywhere unless the user asks.
+- If few days are found, mention Claude Code's `cleanupPeriodDays` setting (old transcripts are deleted; default 30
+  days) and how to raise it in `~/.claude/settings.json`.
+- Unofficial project: don't present it as an Anthropic product or use Anthropic logos.
+- Data shape: [references/data.md](references/data.md). Persona rules live in `template/index.html` (search `persona`).

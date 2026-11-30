@@ -1,0 +1,14 @@
+{
+  "name": "claude-wrapped",
+  "owner": { "name": "Vu Viet Anh", "url": "https://github.com/VuVietAnh2309" },
+  "metadata": { "description": "Claude Wrapped — your year with Claude Code as a shareable story" },
+  "plugins": [
+    {
+      "name": "claude-wrapped",
+      "source": "./",
+      "description": "Your year with Claude Code as a shareable story (9:16 image + MP4), built from local session logs — numbers only.",
+      "version": "0.1.0",
+      "category": "productivity"
+    }
+  ]
+}

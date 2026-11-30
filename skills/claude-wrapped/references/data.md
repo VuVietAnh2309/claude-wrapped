@@ -1,0 +1,18 @@
+# data.js
+
+`window.WRAPPED = { ... }` written by `scripts/collect.py` (or `make_demo.py`). All fields are aggregates.
+
+| Field | Meaning |
+|---|---|
+| `range` | `[first, last]` ISO dates with any activity |
+| `active_days`, `best_streak` | days with activity; longest run of consecutive active days |
+| `hours_together` | focused time: gaps ≤ 30 min between consecutive events in a session are summed |
+| `longest_session_h` | longest such uninterrupted stretch, hours |
+| `sessions`, `projects`, `prompts` | session count, project-folder count, typed prompts (tool results excluded) |
+| `busiest_day` | `{date, events}` — day with most user + assistant messages |
+| `hours[24]`, `weekdays[7]` | event counts per local hour / weekday (Mon = 0) |
+| `tools` | `[[name, calls], …]` top 8 tool calls |
+| `languages` | `[[language, edits], …]` from extensions of files touched by Edit / Write / MultiEdit / NotebookEdit |
+| `models` | `[[model, assistant messages], …]` |
+| `tokens` | summed `usage` fields (`output_tokens`, `cache_read_input_tokens`, …) |
+| `calendar` | `{date: events}` for the heatmap |
