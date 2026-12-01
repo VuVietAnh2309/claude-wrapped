@@ -10,6 +10,7 @@
   show the date range, and the calendar uses bigger cells. `wrapped.py` prints the `cleanupPeriodDays` fix whenever
   less than ~300 days are on disk.
 - `--demo month` for a 30-day demo.
+- Page metadata (description, Open Graph preview, favicon) so shared demo links show a preview.
 - Fix: the story PNG written by `--video` had scattered, cut-off text (html2canvas mis-handles the 2.5× zoom of the
   headless export page); images are now snapshotted at zoom 1. The page's own buttons were not affected.
 - Fix: the wildest-day date and calendar could shift by one day for users west of UTC (dates were parsed as UTC
