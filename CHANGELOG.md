@@ -15,7 +15,8 @@
 - Fix: the wildest-day date and calendar could shift by one day for users west of UTC (dates were parsed as UTC
   midnight and shown in local time).
 - Tests (pytest, synthetic transcripts only) covering counts, focused-time gaps, streaks, tokens, date windows, the CLI
-  and the numbers-only privacy promise; CI on Python 3.9 / 3.12 / 3.13 and macOS.
+  and the numbers-only privacy promise; CI on Python 3.10 / 3.12 / 3.13 and macOS. Minimum Python is now 3.10
+  (3.9 is end-of-life and no longer available on CI runners).
 
 ## v0.1.0 — 2026-11-30
 

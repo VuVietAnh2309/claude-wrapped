@@ -35,7 +35,7 @@ built from the session logs already on your machine, exported as a 9:16 image an
 
 Then ask Claude: *"show my wrapped"* — or *"make my wrapped video for Instagram"*.
 
-**Or by hand** (Python 3.9+, nothing to install):
+**Or by hand** (Python 3.10+, nothing to install):
 
 ```bash
 git clone https://github.com/VuVietAnh2309/claude-wrapped
