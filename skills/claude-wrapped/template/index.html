@@ -19,6 +19,10 @@
   .bars i b { display: block; height: 100%; width: 0; background: #fff; }
   .brand { position: absolute; top: 24px; left: 16px; z-index: 5; font: 600 12px Inter; letter-spacing: .08em; color: rgba(255,255,255,.75); display: flex; align-items: center; gap: 7px; }
   .brand .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--clay); }
+  .ribbon { position: absolute; top: 20px; right: 14px; z-index: 6; padding: 4px 9px; border-radius: 999px; background: rgba(243,201,105,.16);
+    color: var(--gold); font: 700 10px "JetBrains Mono", monospace; letter-spacing: .06em; text-decoration: none; text-transform: uppercase; }
+  .ribbon:hover { background: rgba(243,201,105,.28); }
+  body.export .ribbon, body.rec .ribbon { visibility: hidden; }
   .slide { position: absolute; inset: 0; padding: 70px 26px 40px; display: flex; flex-direction: column; justify-content: center;
     opacity: 0; pointer-events: none; transition: opacity .5s; }
   .slide.on { opacity: 1; pointer-events: auto; }
@@ -39,7 +43,8 @@
   .slide.on .reveal > *:nth-child(4) { animation-delay: .45s } .slide.on .reveal > *:nth-child(5) { animation-delay: .6s }
   @keyframes up { to { opacity: 1; transform: none; } }
   /* calendar heatmap */
-  .cal { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--c, 13px)); gap: var(--g, 3px); margin-top: 22px; }
+  .cal { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--c, 13px)); grid-auto-columns: var(--c, 13px);
+    justify-content: start; gap: var(--g, 3px); margin-top: 22px; }
   .cal i { width: var(--c, 13px); height: var(--c, 13px); border-radius: calc(var(--c, 13px) / 4); background: rgba(255,255,255,.06); }
   /* hours */
   #hours { width: 100%; height: 300px; margin-top: 10px; }
@@ -100,11 +105,12 @@
 <div class="stage"><div class="phone" id="phone">
   <div class="bars" id="bars"></div>
   <div class="brand"><span class="dot"></span>WRAPPED · for Claude Code</div>
+  <a class="ribbon" id="ribbon" href="https://github.com/VuVietAnh2309/claude-wrapped" target="_blank" rel="noopener" hidden>demo data · make yours ↗</a>
   <div class="nav l" id="prev"></div><div class="nav r" id="next"></div>
 
   <section class="slide grad1"><div class="reveal">
     <div class="kicker" id="s0k"></div>
-    <h1>Your year<br>with an AI<br>pair&nbsp;programmer.</h1>
+    <h1>Your <span id="s0p">year</span><br>with an AI<br>pair&nbsp;programmer.</h1>
     <p class="sub">Every command, every edit, every late night — counted from the session logs on this machine. Nothing leaves it.</p>
   </div></section>
 
@@ -159,7 +165,7 @@
   <section class="slide grad5"><div class="reveal">
     <div class="kicker">Share it</div>
     <div class="card" id="card">
-      <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px;letter-spacing:.1em">WRAPPED · for Claude Code</b><span id="cYear" style="font:700 13px 'JetBrains Mono';color:var(--gold)"></span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;white-space:nowrap"><b style="font-size:12px;letter-spacing:.1em">WRAPPED · for Claude Code</b><span id="cYear" style="font:700 12px 'JetBrains Mono';color:var(--gold)"></span></div>
       <div style="font-size:26px;font-weight:900;margin-top:14px" id="cPersona"></div>
       <div class="grid" id="cGrid"></div>
     </div>
@@ -214,19 +220,30 @@ window.__persona = persona;
 
 // ---------- static fill ----------
 const year = D.range ? D.range[1].slice(0, 4) : "";
-$("s0k").textContent = `${year} · ${D.range[0]} → ${D.range[1]}`;
+// Period: most people only have ~30 days on disk (Claude Code's cleanupPeriodDays), so don't call a month "your year".
+const day = s => new Date(s + "T00:00:00Z");                    // dates are calendar days: do all date math in UTC
+const span = Math.round((day(D.range[1]) - day(D.range[0])) / 864e5) + 1;
+const period = span >= 300 ? "year" : span <= 45 ? "month" : `${Math.round(span / 30.4)} months`;
+const md = s => day(s).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const label = period === "year" ? year
+  : D.range[0].slice(0, 7) === D.range[1].slice(0, 7) ? day(D.range[0]).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })
+  : `${md(D.range[0])} – ${md(D.range[1])}` + (D.range[0].slice(0, 4) === year ? "" : ` ${year}`);
+const isDemo = /demo/.test(D.generator || "");
+$("ribbon").hidden = !isDemo;
+$("s0p").textContent = period;
+$("s0k").textContent = period === "year" ? `${year} · ${D.range[0]} → ${D.range[1]}` : `${label}${label.includes(year) ? "" : " " + year} · ${span} days`;
 $("days").textContent = D.active_days; $("streak").textContent = D.best_streak; $("stretch").textContent = D.longest_session_h;
 { // calendar from first Monday
-  const start = new Date(D.range[0]); start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
-  const end = new Date(D.range[1]); const max = Math.max(...Object.values(D.calendar));
-  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+  const start = day(D.range[0]); start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+  const end = day(D.range[1]); const max = Math.max(...Object.values(D.calendar));
+  for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
     const k = d.toISOString().slice(0, 10), v = D.calendar[k] || 0, i = document.createElement("i");
     if (v) i.style.background = `rgba(217,119,87,${0.25 + 0.75 * Math.sqrt(v / max)})`;
     $("cal").appendChild(i);
   }
-  // fit any span (a few weeks .. a whole year) into the slide width
+  // fit any span (a few weeks .. a whole year) into the slide width; short spans get bigger cells
   const weeks = Math.ceil($("cal").children.length / 7), gap = weeks > 30 ? 2 : 3, avail = 378;
-  const cell = Math.max(4, Math.min(13, Math.floor((avail - (weeks - 1) * gap) / weeks)));
+  const cell = Math.max(4, Math.min(weeks <= 6 ? 30 : weeks <= 12 ? 22 : 13, Math.floor((avail - (weeks - 1) * gap) / weeks)));
   $("cal").style.setProperty("--c", cell + "px"); $("cal").style.setProperty("--g", gap + "px");
 }
 const peak = H.indexOf(Math.max(...H));
@@ -245,9 +262,9 @@ $("toolTitle").innerHTML = `You ran <span style="color:var(--gold)">${fmt(D.tool
 const outM = D.tokens.output_tokens / 1e6;
 $("novels").textContent = fmt(Math.round(D.tokens.output_tokens * 0.75 / 90000));
 $("cache").textContent = (D.tokens.cache_read_input_tokens / 1e9).toFixed(1);
-$("wildDate").textContent = new Date(D.busiest_day.date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+$("wildDate").textContent = day(D.busiest_day.date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 $("pEmoji").textContent = persona.emoji; $("pName").textContent = persona.name; $("pWhy").textContent = persona.why;
-$("cYear").textContent = year; $("cPersona").textContent = `${persona.emoji} ${persona.name}`;
+$("cYear").textContent = label;$("cPersona").textContent = `${persona.emoji} ${persona.name}`;
 $("cGrid").innerHTML = [[`${D.hours_together} h`, "together"], [`${D.best_streak} days`, "best streak"], [`${peak}:00`, "peak hour"],
   [fmt(D.tools[0][1]), `${D.tools[0][0]} calls`], [`${outM.toFixed(1)}M`, "tokens written"], [D.languages[0][0], "top language"]]
   .map(([b, s]) => `<div><b>${b}</b><small>${s}</small></div>`).join("");
@@ -324,14 +341,20 @@ window.__go = go;
 // ---------- export ----------
 const h2c = async () => (await import("https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/+esm")).default;
 const download = (href, name) => { const a = document.createElement("a"); a.download = name; a.href = href; a.click(); };
-$("pYear").textContent = year; $("pE").textContent = persona.emoji; $("pN").textContent = persona.name; $("pH").textContent = D.hours_together;
+$("pYear").textContent = label;$("pE").textContent = persona.emoji; $("pN").textContent = persona.name; $("pH").textContent = D.hours_together;
 $("pG").innerHTML = [[`${D.best_streak} days`, "best streak"], [`${peak}:00`, "peak hour"], [fmt(D.tools[0][1]), `${D.tools[0][0]} calls`],
   [`${outM.toFixed(1)}M`, "tokens written"], [D.languages[0][0], "top language"], [`${D.active_days}`, "active days"]]
   .map(([b, s]) => `<div><b>${b}</b><small>${s}</small></div>`).join("");
-$("pF").textContent = `${D.range[0]} → ${D.range[1]}`;
-$("save").onclick = async () => download((await (await h2c())($("card"), { backgroundColor: null, scale: 3 })).toDataURL("image/png"), "claude-wrapped-card.png");
+$("pF").textContent = `${D.range[0]} → ${D.range[1]}` + (isDemo ? " · demo data" : "");
+// html2canvas mis-places glyphs under CSS zoom (the ?export page is zoomed 2.5x), so snapshot at zoom 1
+const unzoomed = async (el, opts) => {
+  const root = document.documentElement.style, z = root.zoom;
+  root.zoom = "";
+  try { return await (await h2c())(el, opts); } finally { root.zoom = z; }
+};
+$("save").onclick = async () => download((await unzoomed($("card"), { backgroundColor: null, scale: 3 })).toDataURL("image/png"), "claude-wrapped-card.png");
 $("saveStory").onclick = async () => {
-  const c = await (await h2c())($("poster"), { backgroundColor: "#14121c", scale: 3, width: 360, height: 640 });   // 1080 x 1920
+  const c = await unzoomed($("poster"), { backgroundColor: "#14121c", scale: 3, width: 360, height: 640 });   // 1080 x 1920
   download(c.toDataURL("image/png"), "claude-wrapped-story.png");
 };
 // video: record this tab, cropped to the 9:16 phone frame (Chrome Region Capture), replaying every slide once
