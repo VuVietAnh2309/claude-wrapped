@@ -1,10 +1,12 @@
 <h1 align="center">🎁 Claude Wrapped</h1>
 
-<p align="center"><b>Your year with Claude Code, as a story you can post.</b><br>
+<p align="center"><b>Your year (or month) with Claude Code, as a story you can post.</b><br>
 Hours together, streaks, peak hour, your toolbelt, languages, tokens and an agent personality —
 built from the session logs already on your machine, exported as a 9:16 image and an MP4 for Instagram / Facebook stories.</p>
 
 <p align="center">
+  <a href="https://vuvietanh2309.github.io/claude-wrapped/"><img src="https://img.shields.io/badge/live%20demo-open-f3c969" alt="Live demo"></a>
+  <a href="https://github.com/VuVietAnh2309/claude-wrapped/actions/workflows/test.yml"><img src="https://github.com/VuVietAnh2309/claude-wrapped/actions/workflows/test.yml/badge.svg" alt="tests"></a>
   <img src="https://img.shields.io/badge/Claude%20Code-plugin-d97757" alt="Claude Code plugin">
   <img src="https://img.shields.io/badge/python-stdlib%20only-3776AB?logo=python&logoColor=white" alt="stdlib only">
   <img src="https://img.shields.io/badge/data-stays%20local-2ea043" alt="local only">
@@ -18,6 +20,10 @@ built from the session logs already on your machine, exported as a 9:16 image an
 </p>
 <p align="center"><sub>Demo data. Left: the story (≈34 s). Right: the exported 1080×1920 story image.</sub></p>
 
+<p align="center"><b>▶ Try it in your browser, nothing to install:</b>
+<a href="https://vuvietanh2309.github.io/claude-wrapped/">a year</a> ·
+<a href="https://vuvietanh2309.github.io/claude-wrapped/month/">a month</a> (demo data)</p>
+
 ## Quick start
 
 **As a Claude Code plugin:**
@@ -29,12 +35,12 @@ built from the session logs already on your machine, exported as a 9:16 image an
 
 Then ask Claude: *"show my wrapped"* — or *"make my wrapped video for Instagram"*.
 
-**Or by hand** (Python 3.9+, nothing to install):
+**Or by hand** (Python 3.10+, nothing to install):
 
 ```bash
 git clone https://github.com/VuVietAnh2309/claude-wrapped
 python3 claude-wrapped/skills/claude-wrapped/scripts/wrapped.py          # this year → ./claude-wrapped/, opens the story
-python3 claude-wrapped/skills/claude-wrapped/scripts/wrapped.py --demo   # fake data, nothing read
+python3 claude-wrapped/skills/claude-wrapped/scripts/wrapped.py --demo   # fake data, nothing read (--demo month: 30 days)
 ```
 
 Click / tap the right or left half (or ← →) to move, Space to pause. On the last slide:
@@ -89,8 +95,10 @@ Field list: [references/data.md](skills/claude-wrapped/references/data.md).
 
 <br>
 
-Claude Code deletes old transcripts after `cleanupPeriodDays` (30 days by default). Raise it so next year's Wrapped is
-complete:
+Claude Code deletes old transcripts after `cleanupPeriodDays` (30 days by default), so most people have about a month
+on disk. The story adapts: under ~45 days it becomes **"Your month with an AI pair programmer"** with a bigger calendar,
+a few months becomes "Your 3 months", and the share card shows the date range instead of the year. Raise the setting so
+next year's Wrapped is complete:
 
 ```json
 // ~/.claude/settings.json
@@ -115,6 +123,8 @@ skills/claude-wrapped/
   scripts/make_demo.py       fake data
   template/index.html        the story (three.js via CDN, no build)
   references/data.md         data.js fields
+tests/                       pytest on synthetic transcripts (incl. the numbers-only privacy check)
+.github/workflows/           tests · demo site (GitHub Pages, demo data only)
 assets/                      README media (demo data)
 ```
 </details>

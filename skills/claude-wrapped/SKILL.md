@@ -14,7 +14,8 @@ Paths are relative to this skill's folder (`${CLAUDE_PLUGIN_ROOT}/skills/claude-
 `~/.claude/skills/claude-wrapped` when copied by hand). Never write into the skill folder.
 
 1. **Generate** – `python3 <skill>/scripts/wrapped.py --out ./claude-wrapped` (this calendar year; `--all` for every
-   session still on disk, `--year 2025` for another year, `--demo` for fake data). It copies `template/index.html`,
+   session still on disk, `--year 2025` for another year, `--demo` / `--demo month` for fake data). With under ~45 days
+   on disk the story titles itself "Your month" — that is expected, not an error. It copies `template/index.html`,
    writes `data.js` (aggregate numbers only) and opens the page. Tell the user the headline numbers it prints.
 2. **Video / story image** (if asked to share or post) – `python3 <skill>/scripts/wrapped.py --out ./claude-wrapped --video --no-open`.
    Needs `pip install playwright` (it reuses the installed Chrome) and `ffmpeg`. Writes `claude-wrapped.mp4`

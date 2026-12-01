@@ -4,3 +4,4 @@ data.js
 !assets/*.mp4
 __pycache__/
 .DS_Store
+.pytest_cache/
