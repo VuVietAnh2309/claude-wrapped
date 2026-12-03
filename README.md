@@ -129,6 +129,16 @@ assets/                      README media (demo data)
 ```
 </details>
 
+## Roadmap
+
+Small things planned for this Wrapped season. Ideas and pull requests are welcome.
+
+- [ ] **Merge several machines.** Combine the aggregate `data.js` of a laptop and a desktop into one story (numbers
+      only, as today).
+- [ ] **Square card.** A 1080×1080 export next to the 9:16 story, for feeds that crop tall images.
+- [ ] **Year over year.** When two years are on disk, show the change ("+40 % focused hours") on the closing card.
+- [ ] **Translated slides.** Slide text in a separate strings file, starting with Vietnamese.
+
 ## Disclaimer
 
 Unofficial community project — not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are
