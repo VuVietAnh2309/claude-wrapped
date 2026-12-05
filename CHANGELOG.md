@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The last slide shows the `cleanupPeriodDays` tip when less than ~300 days are on disk (real data only; hidden in
+  exported images and video), so people who open the page without reading the terminal still see it.
+- README: month-mode screenshots (opening slide and story image, demo data) and a short roadmap.
+- Tests: `--demo month` covers a 30-day range and the page has the tip wiring.
+
 ## v0.2.0 — 2026-12-01
 
 - **Live demo** on GitHub Pages, rebuilt from the template on every change with demo data only:
