@@ -98,7 +98,15 @@ Field list: [references/data.md](skills/claude-wrapped/references/data.md).
 Claude Code deletes old transcripts after `cleanupPeriodDays` (30 days by default), so most people have about a month
 on disk. The story adapts: under ~45 days it becomes **"Your month with an AI pair programmer"** with a bigger calendar,
 a few months becomes "Your 3 months", and the share card shows the date range instead of the year. Raise the setting so
-next year's Wrapped is complete:
+next year's Wrapped is complete (the last slide also shows this tip when your history is short):
+
+<p align="center">
+  <img src="assets/month-open-demo.png" alt="Month mode: opening slide reads 'Your month with an AI pair programmer'" width="260">
+  &nbsp;
+  <img src="assets/story-month-demo.png" alt="Month mode: exported story image with the date range instead of the year" width="260">
+</p>
+<p align="center"><sub>Month mode, from <code>--demo month</code> (demo data).</sub></p>
+
 
 ```json
 // ~/.claude/settings.json

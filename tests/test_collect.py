@@ -159,3 +159,20 @@ def test_cli_demo_month(tmp_path):
                        capture_output=True, text=True, check=True)
     assert "cleanupPeriodDays" not in r.stdout        # no settings nag for demo data
     assert '"claude-wrapped (demo data)"' in (tmp_path / "data.js").read_text()
+
+
+def test_cli_demo_month_is_thirty_days(tmp_path):
+    subprocess.run([sys.executable, str(SCRIPTS / "wrapped.py"), "--demo", "month", "--out", str(tmp_path), "--no-open"],
+                   capture_output=True, text=True, check=True)
+    data = json.loads((tmp_path / "data.js").read_text().removeprefix("window.WRAPPED = ").rstrip().rstrip(";"))
+    first, last = (dt.date.fromisoformat(x) for x in data["range"])
+    assert (last - first).days + 1 <= 30 and 0 < data["active_days"] <= 30   # under the page's 45-day "month" cut
+    assert all(first.isoformat() <= d <= last.isoformat() for d in data["calendar"])
+
+
+def test_page_has_keep_history_tip():
+    """The last slide tells real (non-demo) users with a short history how to keep a year; exports hide it."""
+    html = (SCRIPTS.parent / "template" / "index.html").read_text()
+    assert 'id="keepTip"' in html and "cleanupPeriodDays" in html
+    assert "!isDemo && span < 300" in html
+    assert html.count("#keepTip { visibility: hidden; }") == 2                # ?export page and tab recording

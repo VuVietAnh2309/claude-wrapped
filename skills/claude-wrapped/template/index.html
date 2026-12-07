@@ -82,10 +82,10 @@
   .btn.ghost { background: rgba(255,255,255,.1); color: var(--ink); }
   /* ?export: fixed 432x768 frame zoomed to the viewport (1080x1920 at 2.5x), no UI chrome — used by render_video.py */
   body.export .phone { width: 432px; height: 768px; border-radius: 0; box-shadow: none; }
-  body.export .hint, body.export .actions, body.export #recMsg { visibility: hidden; }
+  body.export .hint, body.export .actions, body.export #recMsg, body.export #keepTip { visibility: hidden; }
   /* recording: 9:16 frame, no UI chrome */
   body.rec .phone { height: calc(min(430px, 100vw) * 16 / 9); border-radius: 0; }
-  body.rec .hint, body.rec .actions, body.rec #recMsg { visibility: hidden; }
+  body.rec .hint, body.rec .actions, body.rec #recMsg, body.rec #keepTip { visibility: hidden; }
   /* off-screen 9:16 story poster (rendered to 1080x1920) */
   #poster { position: fixed; left: -10000px; top: 0; width: 360px; height: 640px; padding: 34px 26px; display: flex; flex-direction: column;
     background: radial-gradient(90% 60% at 15% 0%, #4a1f33 0%, transparent 70%), radial-gradient(90% 60% at 100% 100%, #123b35 0%, transparent 70%), #14121c; color: var(--ink); }
@@ -181,6 +181,7 @@
       <button class="btn ghost" id="save">Card only</button>
     </div>
     <p class="sub" id="recMsg" style="font-size:12px;text-align:center"></p>
+    <p class="sub" id="keepTip" hidden style="font-size:12px;text-align:center;margin-top:6px"></p>
   </div></section>
 
   <div class="hint">tap ← → · keys ← → · space to pause</div>
@@ -236,6 +237,12 @@ const label = period === "year" ? year
   : `${md(D.range[0])} – ${md(D.range[1])}` + (D.range[0].slice(0, 4) === year ? "" : ` ${year}`);
 const isDemo = /demo/.test(D.generator || "");
 $("ribbon").hidden = !isDemo;
+// Short history on disk (Claude Code deletes transcripts after cleanupPeriodDays, 30 by default): say how to keep a
+// whole year for next time. Real data only; hidden in exported images and video.
+if (!isDemo && span < 300) {
+  $("keepTip").innerHTML = `Only ${span} days were on disk. To keep a whole year for next time, add <code>"cleanupPeriodDays": 400</code> to <code>~/.claude/settings.json</code>.`;
+  $("keepTip").hidden = false;
+}
 $("s0p").textContent = period;
 $("s0k").textContent = period === "year" ? `${year} · ${D.range[0]} → ${D.range[1]}` : `${label}${label.includes(year) ? "" : " " + year} · ${span} days`;
 $("days").textContent = D.active_days; $("streak").textContent = D.best_streak; $("stretch").textContent = D.longest_session_h;
