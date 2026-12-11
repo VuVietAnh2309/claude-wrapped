@@ -6,6 +6,10 @@
   exported images and video), so people who open the page without reading the terminal still see it.
 - README: month-mode screenshots (opening slide and story image, demo data) and a short roadmap.
 - Tests: `--demo month` covers a 30-day range and the page has the tip wiring.
+- Fix: `--video` with a broken ffmpeg (e.g. after a Homebrew upgrade removed a library it links to) recorded the
+  whole story and then ended in a traceback; a missing playwright did too. It now checks both before recording and
+  prints a one-line fix, and an encoding failure keeps the story image. ([#6](https://github.com/VuVietAnh2309/claude-wrapped/issues/6))
+- `references/data.md` documents `generator` / `generated` and how the page picks month / months / year.
 
 ## v0.2.0 — 2026-12-01
 

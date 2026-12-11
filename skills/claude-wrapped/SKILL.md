@@ -30,6 +30,9 @@ Paths are relative to this skill's folder (`${CLAUDE_PLUGIN_ROOT}/skills/claude-
 - **Privacy:** `collect.py` must keep returning numbers only — never prompt/reply text, file names, paths or
   project names. File types come from extensions. Don't upload `data.js` anywhere unless the user asks.
 - If few days are found, mention Claude Code's `cleanupPeriodDays` setting (old transcripts are deleted; default 30
-  days) and how to raise it in `~/.claude/settings.json`.
+  days) and how to raise it in `~/.claude/settings.json`. The page's last slide shows the same tip for real data
+  under ~300 days (never for demo data, and hidden in exported images and video).
+- `--video` stops before recording, with a one-line message, when playwright is missing or ffmpeg is missing or
+  broken (`brew reinstall ffmpeg`). Relay that message; the page's 📱 / 🎬 buttons still work without either.
 - Unofficial project: don't present it as an Anthropic product or use Anthropic logos.
 - Data shape: [references/data.md](references/data.md). Persona rules live in `template/index.html` (search `persona`).

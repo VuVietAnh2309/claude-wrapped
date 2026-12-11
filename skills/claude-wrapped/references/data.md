@@ -4,7 +4,9 @@
 
 | Field | Meaning |
 |---|---|
-| `range` | `[first, last]` ISO dates with any activity |
+| `generator` | `"claude-wrapped"`, or `"claude-wrapped (demo data)"` — the page shows the demo ribbon and hides the `cleanupPeriodDays` tip for demo data |
+| `generated` | ISO timestamp of the run (local time) |
+| `range` | `[first, last]` ISO dates with any activity. The page derives the period from its length: ≤ 45 days "month", < 300 days "N months", otherwise "year" |
 | `active_days`, `best_streak` | days with activity; longest run of consecutive active days |
 | `hours_together` | focused time: gaps ≤ 30 min between consecutive events in a session are summed |
 | `longest_session_h` | longest such uninterrupted stretch, hours |

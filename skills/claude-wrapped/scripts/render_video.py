@@ -18,10 +18,28 @@ import tempfile
 SLIDES, SLIDE_MS, TAIL_MS = 9, 4000, 3000
 
 
-def render(folder, out_mp4=None, out_png=None):
-    from playwright.sync_api import sync_playwright
+FALLBACK = "or use the page's own 📱 / 🎬 buttons on the last slide."
+
+
+def check_tools():
+    """Fail fast, before the ~40 s recording, if playwright or a working ffmpeg is missing."""
+    try:
+        import playwright.sync_api  # noqa: F401
+    except ImportError:
+        sys.exit(f"playwright is not installed — pip install playwright, {FALLBACK}")
     if not shutil.which("ffmpeg"):
-        sys.exit("ffmpeg not found — install it (brew install ffmpeg / apt install ffmpeg) or use the page's own 🎬 button.")
+        sys.exit(f"ffmpeg not found — install it (brew install ffmpeg / apt install ffmpeg), {FALLBACK}")
+    try:   # on PATH is not enough: a Homebrew upgrade can leave it linked against a removed library
+        ok = subprocess.run(["ffmpeg", "-version"], capture_output=True, timeout=30).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        ok = False
+    if not ok:
+        sys.exit(f"ffmpeg is installed but does not run (try: brew reinstall ffmpeg), {FALLBACK}")
+
+
+def render(folder, out_mp4=None, out_png=None):
+    check_tools()
+    from playwright.sync_api import sync_playwright
     folder = pathlib.Path(folder).resolve()
     out_mp4 = pathlib.Path(out_mp4 or folder / "claude-wrapped.mp4")
     out_png = pathlib.Path(out_png or folder / "claude-wrapped-story.png")
@@ -62,9 +80,12 @@ def render(folder, out_mp4=None, out_png=None):
             lines += [f"file 'f{i + 1:05d}.jpg'", f"duration {max(dur, 0.001):.4f}"]
         lines.append(f"file 'f{len(stamps):05d}.jpg'")
         pathlib.Path(tmp, "list.txt").write_text("\n".join(lines))
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", "list.txt",
-                        "-vf", "fps=30,scale=1080:1920,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "19",
-                        "-movflags", "+faststart", str(out_mp4)], cwd=tmp, check=True)
+        enc = subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", "list.txt",
+                              "-vf", "fps=30,scale=1080:1920,format=yuv420p", "-c:v", "libx264", "-preset", "medium",
+                              "-crf", "19", "-movflags", "+faststart", str(out_mp4)], cwd=tmp, capture_output=True, text=True)
+        if enc.returncode != 0:
+            err = (enc.stderr or "").strip().splitlines()[-1:] or [f"exit code {enc.returncode}"]
+            sys.exit(f"ffmpeg could not encode the video ({err[0]}). The story image was saved: {out_png}")
     return out_mp4, out_png
 
 
