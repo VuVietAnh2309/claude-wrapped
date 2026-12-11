@@ -1,6 +1,6 @@
 {
   "name": "claude-wrapped",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Your year with Claude Code as a shareable story: hours together, streaks, peak hour, toolbelt, languages, tokens and an agent personality — exported as a 9:16 image and MP4 for Instagram / Facebook stories. Reads only local logs; numbers only.",
   "author": { "name": "Vu Viet Anh", "url": "https://github.com/VuVietAnh2309" },
   "homepage": "https://github.com/VuVietAnh2309/claude-wrapped",

@@ -7,7 +7,7 @@
       "name": "claude-wrapped",
       "source": "./",
       "description": "Your year with Claude Code as a shareable story (9:16 image + MP4), built from local session logs — numbers only.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "category": "productivity"
     }
   ]
