@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.3.0 — 2026-12-11
 
 - The last slide shows the `cleanupPeriodDays` tip when less than ~300 days are on disk (real data only; hidden in
   exported images and video), so people who open the page without reading the terminal still see it.
