@@ -7,7 +7,8 @@
 Each input is an aggregate written by wrapped.py / collect.py, so nothing private is read here either.
 Counts are added up; streaks, range and busiest day are recomputed from the merged calendar; the longest
 session is the longest on any one machine. tools / languages / models are top-N lists in data.js, so a name that
-missed one machine's top list is undercounted there.
+missed one machine's top list is undercounted there, and `projects` is a plain sum, so a repo worked on from
+both machines counts twice.
 """
 import collections
 import datetime as dt
