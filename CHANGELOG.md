@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `scripts/merge.py` combines the `data.js` of several machines into one story (roadmap item). Counts are summed;
+  range, active days, best streak and busiest day are recomputed from the merged calendar. `collect.py` exposes the
+  shared `calendar_stats()` helper.
+
 ## v0.3.0 — 2026-12-11
 
 - The last slide shows the `cleanupPeriodDays` tip when less than ~300 days are on disk (real data only; hidden in
