@@ -35,9 +35,11 @@ def collect(root="~/.claude/projects", since=None, until=None):
                 try:
                     r = json.loads(line)
                 except ValueError:
-                    continue
+                    continue                              # truncated / half-written line
+                if not isinstance(r, dict):
+                    continue                              # valid JSON but not a record, e.g. [1, 2]
                 typ, ts = r.get("type"), r.get("timestamp")
-                if typ not in ("user", "assistant") or not ts:
+                if typ not in ("user", "assistant") or not isinstance(ts, str):
                     continue
                 try:
                     t = dt.datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone()

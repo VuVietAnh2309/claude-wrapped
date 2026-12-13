@@ -125,6 +125,16 @@ def test_empty_root(tmp_path):
     assert d["range"] is None and d["active_days"] == 0 and d["calendar"] == {}
 
 
+def test_skips_odd_lines(tmp_path):
+    """Truncated lines, non-object JSON and non-string timestamps are skipped, not fatal (#8)."""
+    junk = ['{"type": "user", "timest', "[1, 2]", "42", "null",
+            json.dumps({"type": "user", "timestamp": 123, "sessionId": "s9"}),
+            json.dumps({"type": "assistant", "timestamp": ["2026-03-03"]})]
+    write_logs(tmp_path, [user(ts(3, 9, 0)), user(ts(3, 9, 5))], junk=junk)
+    d = collect(tmp_path)
+    assert d["active_days"] == 1 and d["prompts"] == 2 and d["sessions"] == 1
+
+
 def test_numbers_only(logs, tmp_path):
     """The privacy promise: no prompt text, file names, paths or project names in the output."""
     out = tmp_path / "data.js"

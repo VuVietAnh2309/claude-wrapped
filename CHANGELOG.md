@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fix: a transcript line that is valid JSON but not a record (e.g. `[1, 2]`), or a record whose `timestamp` is not
+  a string, crashed `collect.py`; such lines are now skipped like truncated ones. ([#8](https://github.com/VuVietAnh2309/claude-wrapped/issues/8))
+
 ## v0.3.0 — 2026-12-11
 
 - The last slide shows the `cleanupPeriodDays` tip when less than ~300 days are on disk (real data only; hidden in
