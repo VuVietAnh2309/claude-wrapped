@@ -62,7 +62,8 @@ app's own library.
 
 <br>
 
-- Reads Claude Code's local transcripts in `~/.claude/projects/*/*.jsonl`. Nothing is uploaded; the page is a local
+- Reads Claude Code's local transcripts in `~/.claude/projects/*/*.jsonl` (or `$CLAUDE_CONFIG_DIR/projects` when that
+  is set; `--projects-dir` points anywhere else). Nothing is uploaded; the page is a local
   file (fonts and three.js come from public CDNs).
 - Keeps **numbers only** in `data.js`: counts per day / hour / weekday / tool, focused time, streaks, tokens, models.
 - Never stores prompt or reply text, file names, paths or project names. Languages come from the **extension** of

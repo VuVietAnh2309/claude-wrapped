@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Transcripts are found under `$CLAUDE_CONFIG_DIR/projects` when `CLAUDE_CONFIG_DIR` is set; `--projects-dir` (alias of
+  `--root`) points `wrapped.py` / `collect.py` at any other folder.
+
 ## v0.3.0 — 2026-12-11
 
 - The last slide shows the `cleanupPeriodDays` tip when less than ~300 days are on disk (real data only; hidden in

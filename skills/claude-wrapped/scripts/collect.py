@@ -23,9 +23,15 @@ EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 GAP_S = 30 * 60          # events less than 30 min apart count as one focused stretch
 
 
-def collect(root="~/.claude/projects", since=None, until=None):
-    """Aggregate the session logs under root. since / until are datetime.date bounds (inclusive)."""
-    root = os.path.expanduser(root)
+def default_root():
+    """Where Claude Code keeps transcripts: $CLAUDE_CONFIG_DIR/projects if that is set, else ~/.claude/projects."""
+    cfg = os.environ.get("CLAUDE_CONFIG_DIR")
+    return os.path.join(cfg, "projects") if cfg else "~/.claude/projects"
+
+
+def collect(root=None, since=None, until=None):
+    """Aggregate the session logs under root (default: default_root()). since / until are datetime.date bounds."""
+    root = os.path.expanduser(root or default_root())
     days, hours, wdays, tools, langs, models = (collections.Counter() for _ in range(6))
     stamps, tokens, projects = collections.defaultdict(list), collections.Counter(), set()
     prompts = 0
@@ -110,7 +116,8 @@ def write_data_js(data, path):
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser(description="Aggregate Claude Code session logs (numbers only).")
-    ap.add_argument("--root", default="~/.claude/projects")
+    ap.add_argument("--projects-dir", "--root", dest="root", default=None,
+                    help="transcripts folder (default: $CLAUDE_CONFIG_DIR/projects, else ~/.claude/projects)")
     ap.add_argument("--year", type=int, help="only this calendar year")
     ap.add_argument("--json", action="store_true", help="print the aggregate as JSON")
     a = ap.parse_args()
