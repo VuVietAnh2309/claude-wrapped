@@ -37,7 +37,8 @@ python3 claude-wrapped/skills/claude-wrapped/scripts/wrapped.py --demo   # dữ 
 ```
 
 Bấm nửa phải / nửa trái màn hình (hoặc ← →) để chuyển slide, Space để tạm dừng. Ở slide cuối:
-**📱 Ảnh story (9:16)** · **🎬 Quay video story** (Chrome hỏi một lần để chia sẻ tab) · **Chỉ thẻ**.
+**📱 Story image (9:16)** (ảnh story) · **🎬 Record story video** (quay video; Chrome hỏi một lần để chia sẻ tab) ·
+**Card only** (chỉ thẻ). Chữ trên slide hiện vẫn là tiếng Anh.
 
 ## Đăng lên mạng
 
@@ -51,8 +52,8 @@ AirDrop sang điện thoại (hoặc đưa vào Photos để iCloud đồng bộ
 
 ## 🔒 Đọc gì, giữ gì
 
-- Đọc transcript cục bộ của Claude Code trong `~/.claude/projects/*/*.jsonl`. **Không tải gì lên mạng**; trang là một
-  file trên máy (font và three.js lấy từ CDN công khai).
+- Đọc transcript cục bộ của Claude Code trong `~/.claude/projects/*/*.jsonl` (hoặc `$CLAUDE_CONFIG_DIR/projects` nếu
+  biến này được đặt; `--projects-dir` trỏ tới thư mục khác). **Không tải gì lên mạng**; trang là một file trên máy (font và three.js lấy từ CDN công khai).
 - `data.js` **chỉ chứa con số**: đếm theo ngày / giờ / thứ / công cụ, thời gian tập trung, chuỗi ngày, token, model.
 - Không bao giờ lưu nội dung prompt hay câu trả lời, tên file, đường dẫn hay tên project. Ngôn ngữ được đoán từ
   **đuôi file** của các file đã sửa.
