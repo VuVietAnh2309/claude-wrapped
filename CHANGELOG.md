@@ -6,6 +6,7 @@
   a string, crashed `collect.py`; such lines are now skipped like truncated ones. ([#8](https://github.com/VuVietAnh2309/claude-wrapped/issues/8))
 - Transcripts are found under `$CLAUDE_CONFIG_DIR/projects` when `CLAUDE_CONFIG_DIR` is set; `--projects-dir` (alias of
   `--root`) points `wrapped.py` / `collect.py` at any other folder.
+- `README.vi.md`: Vietnamese quick start, sharing steps and privacy notes; the English README links to it.
 
 ## v0.3.0 — 2026-12-11
 
