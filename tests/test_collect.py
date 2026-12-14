@@ -125,6 +125,29 @@ def test_empty_root(tmp_path):
     assert d["range"] is None and d["active_days"] == 0 and d["calendar"] == {}
 
 
+def test_skips_odd_lines(tmp_path):
+    """Truncated lines, non-object JSON and non-string timestamps are skipped, not fatal (#8)."""
+    junk = ['{"type": "user", "timest', "[1, 2]", "42", "null",
+            json.dumps({"type": "user", "timestamp": 123, "sessionId": "s9"}),
+            json.dumps({"type": "assistant", "timestamp": ["2026-03-03"]})]
+    write_logs(tmp_path, [user(ts(3, 9, 0)), user(ts(3, 9, 5))], junk=junk)
+    d = collect(tmp_path)
+    assert d["active_days"] == 1 and d["prompts"] == 2 and d["sessions"] == 1
+
+
+def test_claude_config_dir(logs, tmp_path, monkeypatch):
+    """CLAUDE_CONFIG_DIR moves the transcripts; collect() and --projects-dir follow it."""
+    cfg = tmp_path / "cfg"
+    (cfg / "projects").mkdir(parents=True)
+    (logs / PROJECT).rename(cfg / "projects" / PROJECT)
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(cfg))
+    assert collect()["active_days"] == 3
+    monkeypatch.delenv("CLAUDE_CONFIG_DIR")
+    out = subprocess.run([sys.executable, str(SCRIPTS / "collect.py"), "--projects-dir", str(cfg / "projects"), "--json"],
+                         capture_output=True, text=True, check=True).stdout
+    assert json.loads(out)["active_days"] == 3
+
+
 def test_numbers_only(logs, tmp_path):
     """The privacy promise: no prompt text, file names, paths or project names in the output."""
     out = tmp_path / "data.js"
