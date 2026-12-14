@@ -4,6 +4,8 @@
 
 - Fix: a transcript line that is valid JSON but not a record (e.g. `[1, 2]`), or a record whose `timestamp` is not
   a string, crashed `collect.py`; such lines are now skipped like truncated ones. ([#8](https://github.com/VuVietAnh2309/claude-wrapped/issues/8))
+- Transcripts are found under `$CLAUDE_CONFIG_DIR/projects` when `CLAUDE_CONFIG_DIR` is set; `--projects-dir` (alias of
+  `--root`) points `wrapped.py` / `collect.py` at any other folder.
 
 ## v0.3.0 — 2026-12-11
 

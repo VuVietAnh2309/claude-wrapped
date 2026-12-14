@@ -135,6 +135,19 @@ def test_skips_odd_lines(tmp_path):
     assert d["active_days"] == 1 and d["prompts"] == 2 and d["sessions"] == 1
 
 
+def test_claude_config_dir(logs, tmp_path, monkeypatch):
+    """CLAUDE_CONFIG_DIR moves the transcripts; collect() and --projects-dir follow it."""
+    cfg = tmp_path / "cfg"
+    (cfg / "projects").mkdir(parents=True)
+    (logs / PROJECT).rename(cfg / "projects" / PROJECT)
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(cfg))
+    assert collect()["active_days"] == 3
+    monkeypatch.delenv("CLAUDE_CONFIG_DIR")
+    out = subprocess.run([sys.executable, str(SCRIPTS / "collect.py"), "--projects-dir", str(cfg / "projects"), "--json"],
+                         capture_output=True, text=True, check=True).stdout
+    assert json.loads(out)["active_days"] == 3
+
+
 def test_numbers_only(logs, tmp_path):
     """The privacy promise: no prompt text, file names, paths or project names in the output."""
     out = tmp_path / "data.js"

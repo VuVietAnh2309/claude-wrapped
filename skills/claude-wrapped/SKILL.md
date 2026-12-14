@@ -5,7 +5,7 @@ description: Build the user's "Wrapped" year-in-review for Claude Code — hours
 
 # Claude Wrapped
 
-Turns the local Claude Code session logs (`~/.claude/projects/*/*.jsonl`) into a 9-slide story (one HTML page, no
+Turns the local Claude Code session logs (`~/.claude/projects/*/*.jsonl`, or `$CLAUDE_CONFIG_DIR/projects`) into a 9-slide story (one HTML page, no
 build, three.js via CDN) and, optionally, a 1080×1920 MP4 and story PNG.
 
 ## Workflow
