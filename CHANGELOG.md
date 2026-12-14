@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Fix: a transcript line that is valid JSON but not a record (e.g. `[1, 2]`), or a record whose `timestamp` is not
+  a string, crashed `collect.py`; such lines are now skipped like truncated ones. ([#8](https://github.com/VuVietAnh2309/claude-wrapped/issues/8))
+- Transcripts are found under `$CLAUDE_CONFIG_DIR/projects` when `CLAUDE_CONFIG_DIR` is set; `--projects-dir` (alias of
+  `--root`) points `wrapped.py` / `collect.py` at any other folder.
+- `README.vi.md`: Vietnamese quick start, sharing steps and privacy notes; the English README links to it.
 - `scripts/merge.py` combines the `data.js` of several machines into one story (roadmap item). Counts are summed;
   range, active days, best streak and busiest day are recomputed from the merged calendar. `collect.py` exposes the
   shared `calendar_stats()` helper.

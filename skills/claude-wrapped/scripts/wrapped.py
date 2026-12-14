@@ -17,7 +17,7 @@ import webbrowser
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from collect import collect, write_data_js  # noqa: E402
+from collect import collect, default_root, write_data_js  # noqa: E402
 from make_demo import demo  # noqa: E402
 
 SHORT_NOTE = """  note: only {span} days of sessions on disk, so the story is titled by that span (e.g. "Your month").
@@ -30,7 +30,8 @@ def main(argv=None):
     ap.add_argument("--out", default="claude-wrapped", help="output folder (default ./claude-wrapped)")
     ap.add_argument("--year", type=int, default=dt.date.today().year, help="calendar year (default: this year)")
     ap.add_argument("--all", action="store_true", help="use every session still on disk, not just one year")
-    ap.add_argument("--root", default="~/.claude/projects", help="Claude Code projects folder")
+    ap.add_argument("--projects-dir", "--root", dest="root", default=None,
+                    help="Claude Code transcripts folder (default: $CLAUDE_CONFIG_DIR/projects, else ~/.claude/projects)")
     ap.add_argument("--demo", nargs="?", const="year", choices=["year", "month"],
                     help="fake data instead of your logs (a year, or 'month' for a 30-day story)")
     ap.add_argument("--video", action="store_true", help="also render an MP4 + story PNG (playwright + ffmpeg)")
@@ -44,9 +45,10 @@ def main(argv=None):
         data = demo(a.year, span=a.demo)
     else:
         since, until = (None, None) if a.all else (dt.date(a.year, 1, 1), dt.date(a.year, 12, 31))
-        data = collect(a.root, since, until)
+        root = a.root or default_root()
+        data = collect(root, since, until)
         if not data["range"]:
-            sys.exit(f"No Claude Code sessions found in {a.root}"
+            sys.exit(f"No Claude Code sessions found in {root}"
                      + ("" if a.all else f" for {a.year} (try --all)") + ". Try --demo to see the story with fake data.")
     write_data_js(data, out / "data.js")
     first, last = data["range"]

@@ -4,6 +4,8 @@
 Hours together, streaks, peak hour, your toolbelt, languages, tokens and an agent personality —
 built from the session logs already on your machine, exported as a 9:16 image and an MP4 for Instagram / Facebook stories.</p>
 
+<p align="center"><b>English</b> · <a href="README.vi.md">Tiếng Việt</a></p>
+
 <p align="center">
   <a href="https://vuvietanh2309.github.io/claude-wrapped/"><img src="https://img.shields.io/badge/live%20demo-open-f3c969" alt="Live demo"></a>
   <a href="https://github.com/VuVietAnh2309/claude-wrapped/actions/workflows/test.yml"><img src="https://github.com/VuVietAnh2309/claude-wrapped/actions/workflows/test.yml/badge.svg" alt="tests"></a>
@@ -62,7 +64,8 @@ app's own library.
 
 <br>
 
-- Reads Claude Code's local transcripts in `~/.claude/projects/*/*.jsonl`. Nothing is uploaded; the page is a local
+- Reads Claude Code's local transcripts in `~/.claude/projects/*/*.jsonl` (or `$CLAUDE_CONFIG_DIR/projects` when that
+  is set; `--projects-dir` points anywhere else). Nothing is uploaded; the page is a local
   file (fonts and three.js come from public CDNs).
 - Keeps **numbers only** in `data.js`: counts per day / hour / weekday / tool, focused time, streaks, tokens, models.
 - Never stores prompt or reply text, file names, paths or project names. Languages come from the **extension** of
