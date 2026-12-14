@@ -7,6 +7,9 @@
 - Transcripts are found under `$CLAUDE_CONFIG_DIR/projects` when `CLAUDE_CONFIG_DIR` is set; `--projects-dir` (alias of
   `--root`) points `wrapped.py` / `collect.py` at any other folder.
 - `README.vi.md`: Vietnamese quick start, sharing steps and privacy notes; the English README links to it.
+- `scripts/merge.py` combines the `data.js` of several machines into one story (roadmap item). Counts are summed;
+  range, active days, best streak and busiest day are recomputed from the merged calendar. `collect.py` exposes the
+  shared `calendar_stats()` helper.
 
 ## v0.3.0 — 2026-12-11
 

@@ -117,6 +117,10 @@ next year's Wrapped is complete (the last slide also shows this tip when your hi
 ```
 
 `--all` uses every session still on disk; `--year 2025` picks another year.
+
+Two machines? Run Wrapped on each, copy one `data.js` over, then
+`python3 claude-wrapped/skills/claude-wrapped/scripts/merge.py laptop/data.js desktop/data.js` builds one story
+(numbers only; streaks are recomputed across both).
 </details>
 
 <details>
@@ -131,6 +135,7 @@ skills/claude-wrapped/
   scripts/wrapped.py         one command: collect → page → (video)
   scripts/collect.py         log aggregation (stdlib only)
   scripts/render_video.py    headless MP4 + story PNG (Playwright + ffmpeg)
+  scripts/merge.py           combine the data.js of several machines
   scripts/make_demo.py       fake data
   template/index.html        the story (three.js via CDN, no build)
   references/data.md         data.js fields
@@ -144,8 +149,8 @@ assets/                      README media (demo data)
 
 Small things planned for this Wrapped season. Ideas and pull requests are welcome.
 
-- [ ] **Merge several machines.** Combine the aggregate `data.js` of a laptop and a desktop into one story (numbers
-      only, as today).
+- [x] **Merge several machines.** Combine the aggregate `data.js` of a laptop and a desktop into one story (numbers
+      only, as today): `scripts/merge.py laptop/data.js desktop/data.js`.
 - [ ] **Square card.** A 1080×1080 export next to the 9:16 story, for feeds that crop tall images.
 - [ ] **Year over year.** When two years are on disk, show the change ("+40 % focused hours") on the closing card.
 - [ ] **Translated slides.** Slide text in a separate strings file, starting with Vietnamese.

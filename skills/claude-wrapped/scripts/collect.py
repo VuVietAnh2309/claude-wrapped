@@ -89,6 +89,19 @@ def collect(root=None, since=None, until=None):
                 longest, run = max(longest, run), 0.0
         longest = max(longest, run)
 
+    return {
+        "generator": "claude-wrapped", "generated": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+        **calendar_stats(days),
+        "sessions": len(stamps), "projects": len(projects), "prompts": prompts,
+        "hours_together": round(focused / 3600), "longest_session_h": round(longest / 3600, 1),
+        "hours": [hours[h] for h in range(24)], "weekdays": [wdays[i] for i in range(7)],
+        "tools": tools.most_common(8), "languages": langs.most_common(6), "models": models.most_common(4),
+        "tokens": {k: int(v) for k, v in tokens.items()}, "calendar": dict(days),
+    }
+
+
+def calendar_stats(days):
+    """range, active_days, best_streak, busiest_day from {iso date: events}."""
     d = sorted(days)
     best = streak = 0
     prev = None
@@ -97,16 +110,8 @@ def collect(root=None, since=None, until=None):
         streak = streak + 1 if prev and (cur - prev).days == 1 else 1
         best, prev = max(best, streak), cur
     busiest = max(days.items(), key=lambda kv: kv[1]) if days else (None, 0)
-    return {
-        "generator": "claude-wrapped", "generated": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
-        "range": [d[0], d[-1]] if d else None, "active_days": len(d), "best_streak": best,
-        "sessions": len(stamps), "projects": len(projects), "prompts": prompts,
-        "hours_together": round(focused / 3600), "longest_session_h": round(longest / 3600, 1),
-        "busiest_day": {"date": busiest[0], "events": busiest[1]},
-        "hours": [hours[h] for h in range(24)], "weekdays": [wdays[i] for i in range(7)],
-        "tools": tools.most_common(8), "languages": langs.most_common(6), "models": models.most_common(4),
-        "tokens": {k: int(v) for k, v in tokens.items()}, "calendar": dict(days),
-    }
+    return {"range": [d[0], d[-1]] if d else None, "active_days": len(d), "best_streak": best,
+            "busiest_day": {"date": busiest[0], "events": busiest[1]}}
 
 
 def write_data_js(data, path):

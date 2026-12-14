@@ -18,3 +18,4 @@
 | `models` | `[[model, assistant messages], …]` |
 | `tokens` | summed `usage` fields (`output_tokens`, `cache_read_input_tokens`, …) |
 | `calendar` | `{date: events}` for the heatmap |
+| `machines` | only in output of `merge.py`: how many data.js files were combined |
