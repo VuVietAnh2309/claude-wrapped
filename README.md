@@ -120,7 +120,8 @@ next year's Wrapped is complete (the last slide also shows this tip when your hi
 
 Two machines? Run Wrapped on each, copy one `data.js` over, then
 `python3 claude-wrapped/skills/claude-wrapped/scripts/merge.py laptop/data.js desktop/data.js` builds one story
-(numbers only; streaks are recomputed across both).
+(numbers only; streaks are recomputed across both, and a day on both machines counts once. `projects` is a plain sum,
+so a repo opened on both machines counts twice).
 </details>
 
 <details>
@@ -150,7 +151,11 @@ assets/                      README media (demo data)
 Small things planned for this Wrapped season. Ideas and pull requests are welcome.
 
 - [x] **Merge several machines.** Combine the aggregate `data.js` of a laptop and a desktop into one story (numbers
-      only, as today): `scripts/merge.py laptop/data.js desktop/data.js`.
+      only, as today): `scripts/merge.py laptop/data.js desktop/data.js` (v0.4).
+- [x] **Vietnamese README** ([README.vi.md](README.vi.md)) and transcripts outside `~/.claude`
+      (`CLAUDE_CONFIG_DIR`, `--projects-dir`) (v0.4).
+- [ ] **Projects counted once across machines.** `merge.py` sums `projects`; a salted hash per project folder in
+      `data.js` (never the name) would let it count a repo opened on two machines once.
 - [ ] **Square card.** A 1080×1080 export next to the 9:16 story, for feeds that crop tall images.
 - [ ] **Year over year.** When two years are on disk, show the change ("+40 % focused hours") on the closing card.
 - [ ] **Translated slides.** Slide text in a separate strings file, starting with Vietnamese.

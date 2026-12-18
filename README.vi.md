@@ -70,7 +70,26 @@ trên máy. Story tự thích nghi: dưới ~45 ngày sẽ thành **"Your month 
 { "cleanupPeriodDays": 400 }
 ```
 
+<p align="center">
+  <img src="assets/month-open-demo.png" alt="Chế độ tháng: slide mở đầu 'Your month with an AI pair programmer'" width="260">
+  &nbsp;
+  <img src="assets/story-month-demo.png" alt="Chế độ tháng: ảnh story hiện khoảng ngày thay vì năm" width="260">
+</p>
+<p align="center"><sub>Chế độ tháng, từ <code>--demo month</code> (dữ liệu demo).</sub></p>
+
 `--all` dùng mọi phiên còn trên máy; `--year 2025` chọn năm khác.
+
+## 💻 Dùng hai máy?
+
+Chạy Wrapped trên từng máy, chép một file `data.js` sang máy kia, rồi gộp thành một story:
+
+```bash
+python3 claude-wrapped/skills/claude-wrapped/scripts/merge.py laptop/data.js desktop/data.js
+```
+
+Chỉ gộp các con số: giờ, prompt, token được cộng dồn; khoảng ngày, chuỗi ngày và ngày bận nhất được tính lại trên lịch
+đã gộp (một ngày dùng cả hai máy vẫn tính là một ngày). Số project là tổng hai máy, nên repo mở trên cả hai máy bị đếm
+hai lần.
 
 Cách tính từng con số, cấu trúc repo và roadmap: xem [README tiếng Anh](README.md).
 
