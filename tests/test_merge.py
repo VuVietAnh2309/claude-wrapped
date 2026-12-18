@@ -62,3 +62,35 @@ def test_cli(two_machines, tmp_path):
     assert (out / "index.html").exists()
     assert read_data_js(out / "data.js")["best_streak"] == 3
     assert json.loads(json.dumps(read_data_js(out / "data.js")))      # plain JSON, numbers only
+
+
+def day_part(calendar, generator="claude-wrapped"):
+    """A minimal data.js-shaped dict: only the calendar matters for range / streak / busiest day."""
+    return {"generator": generator, "calendar": calendar, "sessions": 1, "prompts": 1}
+
+
+def test_ranges_apart_do_not_bridge_the_gap():
+    laptop = day_part({"2026-03-01": 2, "2026-03-02": 2, "2026-03-03": 2})
+    desktop = day_part({"2026-03-10": 5, "2026-03-11": 1})
+    m = merge([laptop, desktop])
+    assert m["range"] == ["2026-03-01", "2026-03-11"]
+    assert m["active_days"] == 5 and m["best_streak"] == 3        # 1st–3rd; the 4th–9th gap is not bridged
+    assert m["busiest_day"] == {"date": "2026-03-10", "events": 5}
+
+
+def test_overlapping_days_add_up_and_count_once():
+    laptop = day_part({"2026-03-01": 4, "2026-03-02": 1, "2026-03-04": 1})
+    desktop = day_part({"2026-03-02": 6, "2026-03-03": 1, "2026-03-04": 1})
+    m = merge([laptop, desktop])
+    assert m["calendar"] == {"2026-03-01": 4, "2026-03-02": 7, "2026-03-03": 1, "2026-03-04": 2}
+    assert m["active_days"] == 4                                   # a day on both machines is one active day
+    assert m["best_streak"] == 4                                   # 3rd (desktop only) joins the two runs
+    assert m["busiest_day"] == {"date": "2026-03-02", "events": 7}  # neither machine's own busiest day
+    assert m["sessions"] == 2 and m["prompts"] == 2
+
+
+def test_merging_one_file_changes_no_calendar_numbers(two_machines):
+    a = read_data_js(two_machines[0])
+    m = merge([a])
+    for k in ("range", "active_days", "best_streak", "busiest_day", "calendar", "sessions", "prompts"):
+        assert m[k] == a[k], k
