@@ -19,3 +19,8 @@
 | `tokens` | summed `usage` fields (`output_tokens`, `cache_read_input_tokens`, …) |
 | `calendar` | `{date: events}` for the heatmap |
 | `machines` | only in output of `merge.py`: how many data.js files were combined |
+
+`merge.py` sums the counts (`sessions`, `projects`, `prompts`, `hours_together`, `hours`, `weekdays`, `tokens`,
+`calendar`, and the top-N `tools` / `languages` / `models` lists), takes the max `longest_session_h`, and recomputes
+`range`, `active_days`, `best_streak` and `busiest_day` from the merged calendar. A demo input keeps the demo
+`generator`.

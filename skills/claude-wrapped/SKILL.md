@@ -15,13 +15,18 @@ Paths are relative to this skill's folder (`${CLAUDE_PLUGIN_ROOT}/skills/claude-
 
 1. **Generate** – `python3 <skill>/scripts/wrapped.py --out ./claude-wrapped` (this calendar year; `--all` for every
    session still on disk, `--year 2025` for another year, `--demo` / `--demo month` for fake data). With under ~45 days
-   on disk the story titles itself "Your month" — that is expected, not an error. It copies `template/index.html`,
+   on disk the story titles itself "Your month" — that is expected, not an error. Transcripts are read from
+   `$CLAUDE_CONFIG_DIR/projects` when that is set, else `~/.claude/projects`; `--projects-dir <folder>` overrides both
+   (use it when the user keeps Claude Code's data elsewhere). If none are found it says which folder it tried. It copies `template/index.html`,
    writes `data.js` (aggregate numbers only) and opens the page. Tell the user the headline numbers it prints.
 2. **Video / story image** (if asked to share or post) – `python3 <skill>/scripts/wrapped.py --out ./claude-wrapped --video --no-open`.
    Needs `pip install playwright` (it reuses the installed Chrome) and `ffmpeg`. Writes `claude-wrapped.mp4`
    (≈34 s, under Instagram's 60 s story limit) and `claude-wrapped-story.png`. Without them, point the user to the
    page's last slide: 📱 Story image, 🎬 Record story video (Chrome asks to share the tab once).
-3. **Getting it to the phone** – AirDrop the MP4, or on macOS import it into Photos
+3. **Several machines** (if the user works on more than one) – run step 1 on each, copy the other `data.js` over, then
+   `python3 <skill>/scripts/merge.py laptop/data.js desktop/data.js --out ./claude-wrapped-merged`. It reads only the
+   aggregates; streaks, range and busiest day are recomputed, `projects` is a plain sum (a repo on both counts twice).
+4. **Getting it to the phone** – AirDrop the MP4, or on macOS import it into Photos
    (`osascript -e 'tell application "Photos" to import {POSIX file "<abs path>"}'`) so iCloud Photos syncs it.
    Suggest adding music inside Instagram / Facebook rather than baking a song into the file (copyright).
 
