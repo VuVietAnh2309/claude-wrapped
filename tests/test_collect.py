@@ -11,7 +11,7 @@ import pytest
 
 SCRIPTS = pathlib.Path(__file__).resolve().parents[1] / "skills" / "claude-wrapped" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-from collect import collect, write_data_js  # noqa: E402
+from collect import collect, default_root, write_data_js  # noqa: E402
 from make_demo import demo  # noqa: E402
 
 SECRET_PROMPT = "please refactor the payroll service"
@@ -147,6 +147,38 @@ def test_claude_config_dir(logs, tmp_path, monkeypatch):
                          capture_output=True, text=True, check=True).stdout
     assert json.loads(out)["active_days"] == 3
 
+
+
+def test_transcript_folder_order(logs, tmp_path, monkeypatch):
+    """--projects-dir beats CLAUDE_CONFIG_DIR, which beats ~/.claude/projects."""
+    home, cfg, other = tmp_path / "home", tmp_path / "cfg", tmp_path / "elsewhere"
+    (home / ".claude" / "projects").mkdir(parents=True)
+    (cfg / "projects").mkdir(parents=True)
+    (logs / PROJECT).rename(home / ".claude" / "projects" / PROJECT)                 # 3 days under ~/.claude
+    write_logs(cfg / "projects", [user(ts(10, 9, 0))])                                 # 1 day under CLAUDE_CONFIG_DIR
+    write_logs(other, [user(ts(20, 9, 0)), user(ts(21, 9, 0))])                        # 2 days elsewhere
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
+    assert default_root() == "~/.claude/projects" and collect()["active_days"] == 3
+
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(cfg))
+    assert collect()["active_days"] == 1
+
+    env = {**os.environ, "HOME": str(home), "CLAUDE_CONFIG_DIR": str(cfg)}
+    for flag in ("--projects-dir", "--root"):                                          # --root is the old alias
+        out = subprocess.run([sys.executable, str(SCRIPTS / "collect.py"), flag, str(other), "--json"],
+                             capture_output=True, text=True, check=True, env=env).stdout
+        assert json.loads(out)["active_days"] == 2
+    r = subprocess.run([sys.executable, str(SCRIPTS / "wrapped.py"), "--projects-dir", str(other), "--year", "2026",
+                        "--out", str(tmp_path / "out"), "--no-open"], capture_output=True, text=True, check=True, env=env)
+    assert "2 active days" in r.stdout
+
+
+def test_missing_folder_names_the_folder_it_tried(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "cfg"))
+    r = subprocess.run([sys.executable, str(SCRIPTS / "wrapped.py"), "--year", "2026", "--out", str(tmp_path / "out"),
+                        "--no-open"], capture_output=True, text=True)
+    assert r.returncode != 0 and str(tmp_path / "cfg" / "projects") in r.stderr and "--demo" in r.stderr
 
 def test_numbers_only(logs, tmp_path):
     """The privacy promise: no prompt text, file names, paths or project names in the output."""
