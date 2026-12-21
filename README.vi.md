@@ -91,6 +91,9 @@ Chỉ gộp các con số: giờ, prompt, token được cộng dồn; khoảng 
 đã gộp (một ngày dùng cả hai máy vẫn tính là một ngày). Số project là tổng hai máy, nên repo mở trên cả hai máy bị đếm
 hai lần.
 
+Có thể đưa thư mục chứa `data.js` thay cho đường dẫn file. Story ghi vào `./claude-wrapped-merged/` (đổi bằng `--out`,
+thêm `--no-open` nếu không muốn mở trình duyệt).
+
 Cách tính từng con số, cấu trúc repo và roadmap: xem [README tiếng Anh](README.md).
 
 ## Lưu ý
