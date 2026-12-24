@@ -121,7 +121,8 @@ next year's Wrapped is complete (the last slide also shows this tip when your hi
 Two machines? Run Wrapped on each, copy one `data.js` over, then
 `python3 claude-wrapped/skills/claude-wrapped/scripts/merge.py laptop/data.js desktop/data.js` builds one story
 (numbers only; streaks are recomputed across both, and a day on both machines counts once. `projects` is a plain sum,
-so a repo opened on both machines counts twice).
+so a repo opened on both machines counts twice). Folders that hold a `data.js` work too; the story goes to
+`./claude-wrapped-merged/` (`--out` to change it, `--no-open` to skip the browser).
 </details>
 
 <details>

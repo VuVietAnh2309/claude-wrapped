@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- `merge.py`: a missing file or a file that is not a Wrapped `data.js` now ends with a one-line `merge.py: …` error
+  instead of a traceback, and nothing is written.
+- Tests: `merge.py` edge cases (nothing to merge, older or sparse `data.js`, top lists summed across machines,
+  longest session) and the CLI (folders as input, no active days, bad input).
+- READMEs: `merge.py` takes folders, writes to `./claude-wrapped-merged/`, and has `--out` / `--no-open`.
+
 ## v0.4.0 — 2026-12-14
 
 - Fix: a transcript line that is valid JSON but not a record (e.g. `[1, 2]`), or a record whose `timestamp` is not
