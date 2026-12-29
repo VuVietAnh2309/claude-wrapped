@@ -23,9 +23,13 @@ Paths are relative to this skill's folder (`${CLAUDE_PLUGIN_ROOT}/skills/claude-
    Needs `pip install playwright` (it reuses the installed Chrome) and `ffmpeg`. Writes `claude-wrapped.mp4`
    (≈34 s, under Instagram's 60 s story limit) and `claude-wrapped-story.png`. Without them, point the user to the
    page's last slide: 📱 Story image, 🎬 Record story video (Chrome asks to share the tab once).
-3. **Several machines** (if the user works on more than one) – run step 1 on each, copy the other `data.js` over, then
-   `python3 <skill>/scripts/merge.py laptop/data.js desktop/data.js --out ./claude-wrapped-merged`. It reads only the
-   aggregates; streaks, range and busiest day are recomputed, `projects` is a plain sum (a repo on both counts twice).
+3. **Several machines** (if the user works on more than one) – run step 1 on each and copy the other machine's
+   `claude-wrapped/` folder over (AirDrop, `scp`, a USB stick; `data.js` holds numbers only), then
+   `python3 <skill>/scripts/merge.py laptop/claude-wrapped desktop/claude-wrapped`. Inputs can be `data.js` files or
+   the folders that hold them; output goes to `./claude-wrapped-merged/` (`--out` to change, `--no-open` to skip the
+   browser). It reads only the aggregates; streaks, range and busiest day are recomputed, `projects` is a plain sum (a
+   repo on both counts twice). A missing or non-Wrapped input stops with a one-line `merge.py: …` message and writes
+   nothing; relay it (usually a wrong path, or the folder was copied before step 1 finished).
 4. **Getting it to the phone** – AirDrop the MP4, or on macOS import it into Photos
    (`osascript -e 'tell application "Photos" to import {POSIX file "<abs path>"}'`) so iCloud Photos syncs it.
    Suggest adding music inside Instagram / Facebook rather than baking a song into the file (copyright).

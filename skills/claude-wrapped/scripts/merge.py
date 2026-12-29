@@ -67,7 +67,10 @@ def main(argv=None):
     ap.add_argument("--no-open", action="store_true", help="don't open the browser")
     a = ap.parse_args(argv)
     paths = [pathlib.Path(i) / "data.js" if pathlib.Path(i).is_dir() else pathlib.Path(i) for i in a.inputs]
-    data = merge([read_data_js(p) for p in paths])
+    try:
+        data = merge([read_data_js(p) for p in paths])
+    except (OSError, ValueError) as e:                # missing file, not a data.js, broken JSON
+        sys.exit(f"merge.py: {e}")
     out = pathlib.Path(a.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     shutil.copy2(HERE.parent / "template" / "index.html", out / "index.html")

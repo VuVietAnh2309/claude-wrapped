@@ -94,3 +94,78 @@ def test_merging_one_file_changes_no_calendar_numbers(two_machines):
     m = merge([a])
     for k in ("range", "active_days", "best_streak", "busiest_day", "calendar", "sessions", "prompts"):
         assert m[k] == a[k], k
+
+
+# ── edge cases ──────────────────────────────────────────────────────────────
+
+def test_nothing_to_merge():
+    with pytest.raises(ValueError):
+        merge([])
+
+
+def test_sparse_or_older_inputs_still_merge():
+    # A data.js from an older version, or a machine with no activity, may lack keys or hold nulls.
+    sparse = {"generator": "claude-wrapped", "calendar": {"2026-03-01": 2}}
+    nulls = {"generator": "claude-wrapped", "calendar": None, "hours": None, "weekdays": None, "tokens": None,
+             "tools": None, "sessions": None, "longest_session_h": None}
+    m = merge([sparse, nulls])
+    assert m["active_days"] == 1 and m["range"] == ["2026-03-01", "2026-03-01"]
+    assert m["hours"] == [0] * 24 and m["weekdays"] == [0] * 7
+    assert m["sessions"] == 0 and m["longest_session_h"] == 0
+    assert m["tools"] == [] and m["tokens"] == {}
+
+
+def test_top_lists_sum_across_machines_and_keep_their_length():
+    a = {"tools": [[f"T{i}", 10] for i in range(8)], "models": [["opus", 5], ["sonnet", 1]]}
+    b = {"tools": [["T7", 100], ["New", 50]], "models": [["sonnet", 9]]}
+    m = merge([a, b])
+    assert m["tools"][0] == ("T7", 110) and m["tools"][1] == ("New", 50)
+    assert len(m["tools"]) == 8                                     # still a top 8, the rest drop out
+    assert dict(m["models"]) == {"sonnet": 10, "opus": 5}
+
+
+def test_longest_session_is_the_longest_on_one_machine_not_a_sum():
+    assert merge([{"longest_session_h": 2.5}, {"longest_session_h": 4.0}])["longest_session_h"] == 4.0
+
+
+def test_reads_data_js_without_trailing_semicolon(tmp_path):
+    f = tmp_path / "data.js"
+    f.write_text('  window.WRAPPED = {"sessions": 3}\n\n')
+    assert read_data_js(f) == {"sessions": 3}
+
+
+# ── CLI ─────────────────────────────────────────────────────────────────────
+
+def run_cli(*args):
+    return subprocess.run([sys.executable, str(SCRIPTS / "merge.py"), *map(str, args), "--no-open"],
+                          capture_output=True, text=True)
+
+
+def test_cli_accepts_folders_holding_data_js(two_machines, tmp_path):
+    dirs = []
+    for i, f in enumerate(two_machines):
+        d = tmp_path / f"machine{i}"
+        d.mkdir()
+        (d / "data.js").write_text(f.read_text())
+        dirs.append(d)
+    r = run_cli(*dirs, "--out", tmp_path / "out")
+    assert r.returncode == 0, r.stderr
+    assert "2 machines" in r.stdout and "best streak 3 days" in r.stdout
+    assert read_data_js(tmp_path / "out" / "data.js")["machines"] == 2
+
+
+def test_cli_with_no_active_days_prints_dashes(tmp_path):
+    f = tmp_path / "empty.js"
+    write_data_js({"generator": "claude-wrapped", "calendar": {}}, f)
+    r = run_cli(f, "--out", tmp_path / "out")
+    assert r.returncode == 0, r.stderr
+    assert "0 active days (– → –)" in r.stdout
+
+
+@pytest.mark.parametrize("bad", ["missing.js", "notwrapped.js"])
+def test_cli_bad_input_is_a_one_line_error_not_a_traceback(tmp_path, bad):
+    (tmp_path / "notwrapped.js").write_text("var x = 1;")
+    r = run_cli(tmp_path / bad, "--out", tmp_path / "out")
+    assert r.returncode != 0
+    assert "Traceback" not in r.stderr and r.stderr.startswith("merge.py:")
+    assert not (tmp_path / "out").exists()                           # nothing half-written
