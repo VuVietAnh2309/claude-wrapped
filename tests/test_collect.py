@@ -120,6 +120,34 @@ def test_date_window(logs):
     assert d["active_days"] == 1
 
 
+def test_new_year_follows_local_time(tmp_path, monkeypatch):
+    """A session across midnight on New Year's Eve in UTC+7: each half lands in its own local year."""
+    monkeypatch.setenv("TZ", "ICT-7")                # POSIX form of UTC+7, no tz database needed
+    time.tzset()
+    write_logs(tmp_path, [
+        user("2026-12-31T16:30:00.000Z"),             # 23:30 on 31/12/2026 local
+        assistant("2026-12-31T16:50:00.000Z"),        # 23:50
+        user("2026-12-31T17:00:00.000Z"),             # 00:00 on 01/01/2027: midnight belongs to the new year
+        assistant("2026-12-31T17:20:00.000Z"),        # 00:20
+    ])
+    y2026 = collect(tmp_path, dt.date(2026, 1, 1), dt.date(2026, 12, 31))
+    y2027 = collect(tmp_path, dt.date(2027, 1, 1), dt.date(2027, 12, 31))
+    everything = collect(tmp_path)
+    assert y2026["calendar"] == {"2026-12-31": 2} and y2026["hours"][23] == 2
+    assert y2027["calendar"] == {"2027-01-01": 2} and y2027["hours"][0] == 2
+    assert everything["calendar"] == {"2026-12-31": 2, "2027-01-01": 2}
+    assert everything["best_streak"] == 2            # 31/12 -> 01/01 is a streak across the year change
+    # the session is counted in both years, but each year only gets its own stretch of it
+    assert y2026["sessions"] == y2027["sessions"] == everything["sessions"] == 1
+    assert y2026["longest_session_h"] == round(20 / 60, 1)
+    assert y2027["longest_session_h"] == round(20 / 60, 1)
+    assert everything["longest_session_h"] == round(50 / 60, 1)
+    # same split through the command line (the subprocess inherits TZ)
+    r = subprocess.run([sys.executable, str(SCRIPTS / "collect.py"), "--root", str(tmp_path), "--year", "2027", "--json"],
+                       capture_output=True, text=True, check=True)
+    assert json.loads(r.stdout)["calendar"] == {"2027-01-01": 2}
+
+
 def test_empty_root(tmp_path):
     d = collect(tmp_path)
     assert d["range"] is None and d["active_days"] == 0 and d["calendar"] == {}
