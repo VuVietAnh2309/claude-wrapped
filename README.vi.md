@@ -36,6 +36,9 @@ python3 claude-wrapped/skills/claude-wrapped/scripts/wrapped.py          # năm 
 python3 claude-wrapped/skills/claude-wrapped/scripts/wrapped.py --demo   # dữ liệu giả, không đọc gì (--demo month: 30 ngày)
 ```
 
+Chạy vào đầu tháng 1 để xem năm vừa qua? Thêm `--year 2026`. Nếu không, Wrapped lấy năm hiện tại, lúc đó mới có vài
+ngày (khi gặp trường hợp này, lệnh sẽ in lời nhắc).
+
 Bấm nửa phải / nửa trái màn hình (hoặc ← →) để chuyển slide, Space để tạm dừng. Ở slide cuối:
 **📱 Story image (9:16)** (ảnh story) · **🎬 Record story video** (quay video; Chrome hỏi một lần để chia sẻ tab) ·
 **Card only** (chỉ thẻ). Chữ trên slide hiện vẫn là tiếng Anh.
