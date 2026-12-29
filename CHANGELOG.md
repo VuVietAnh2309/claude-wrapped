@@ -7,6 +7,13 @@
 - Tests: `merge.py` edge cases (nothing to merge, older or sparse `data.js`, top lists summed across machines,
   longest session) and the CLI (folders as input, no active days, bad input).
 - READMEs: `merge.py` takes folders, writes to `./claude-wrapped-merged/`, and has `--out` / `--no-open`.
+- Privacy fix: MCP tools are logged as `mcp__<server>__<tool>`, and the server name (user-chosen, often a company or
+  project) reached `data.js`, the tool race and the share card when such a tool made the top 8. `collect.py` now
+  counts every MCP call as `MCP`. ([#21](https://github.com/VuVietAnh2309/claude-wrapped/issues/21))
+- Early January: with no `--year`, `wrapped.py` points at the year that just ended (`try --year 2026 or --all` when
+  the new year has no sessions yet, a one-line reminder when it has a few). READMEs say to add `--year 2026`.
+- Tests: a session across New Year's Eve in UTC+7 splits by local year (calendar, hours, longest session, CLI);
+  `merge.py` drops unknown keys and writes only numbers, ISO dates and `[label, count]` pairs.
 
 ## v0.4.0 — 2026-12-14
 
