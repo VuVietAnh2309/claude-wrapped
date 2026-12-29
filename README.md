@@ -45,6 +45,9 @@ python3 claude-wrapped/skills/claude-wrapped/scripts/wrapped.py          # this 
 python3 claude-wrapped/skills/claude-wrapped/scripts/wrapped.py --demo   # fake data, nothing read (--demo month: 30 days)
 ```
 
+Running it in early January for the year that just ended? Add `--year 2026`. Without it, Wrapped takes the current
+calendar year, which so far has only a few days (it prints a reminder when that happens).
+
 Click / tap the right or left half (or ← →) to move, Space to pause. On the last slide:
 **📱 Story image (9:16)** · **🎬 Record story video** (Chrome asks once to share the tab) · **Card only**.
 
