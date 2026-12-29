@@ -5,7 +5,8 @@ Reads Claude Code's local session logs (~/.claude/projects/*/*.jsonl) and return
 counts per day / hour / weekday / tool / file type, focused time, streaks, tokens and models.
 
 Privacy: no prompt or reply text, no file names or paths, no project names leave this function. File types
-are taken from the extension of edited files only. Standard library only.
+are taken from the extension of edited files only, and MCP tools are counted as one "MCP" label (their
+names carry the user-chosen server name). Standard library only.
 """
 import collections
 import datetime as dt
@@ -20,6 +21,7 @@ LANG = {".py": "Python", ".ipynb": "Python", ".js": "JavaScript", ".mjs": "JavaS
         ".c": "C", ".h": "C", ".cpp": "C++", ".cc": "C++", ".hpp": "C++", ".cs": "C#", ".rb": "Ruby", ".php": "PHP",
         ".sql": "SQL", ".m": "MATLAB", ".r": "R", ".lua": "Lua", ".dart": "Dart", ".vue": "Vue", ".svelte": "Svelte"}
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
+MCP = "MCP"              # mcp__<server>__<tool>: the server name is user-chosen (often a company or project), so drop it
 GAP_S = 30 * 60          # events less than 30 min apart count as one focused stretch
 
 
@@ -71,7 +73,8 @@ def collect(root=None, since=None, until=None):
                         tokens[k] += v
                 for c in m.get("content") or []:
                     if isinstance(c, dict) and c.get("type") == "tool_use":
-                        tools[c.get("name") or "?"] += 1
+                        name = c.get("name") or "?"
+                        tools[MCP if name.startswith("mcp__") else name] += 1
                         p = (c.get("input") or {}).get("file_path") if c.get("name") in EDIT_TOOLS else None
                         if isinstance(p, str):
                             langs[LANG.get(os.path.splitext(p)[1].lower(), "Other")] += 1

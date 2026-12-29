@@ -13,7 +13,7 @@
 | `sessions`, `projects`, `prompts` | session count, project-folder count, typed prompts (tool results excluded) |
 | `busiest_day` | `{date, events}` — day with most user + assistant messages |
 | `hours[24]`, `weekdays[7]` | event counts per local hour / weekday (Mon = 0) |
-| `tools` | `[[name, calls], …]` top 8 tool calls |
+| `tools` | `[[name, calls], …]` top 8 tool calls; every MCP tool (`mcp__<server>__<tool>`) is counted as `MCP`, so server names never appear |
 | `languages` | `[[language, edits], …]` from extensions of files touched by Edit / Write / MultiEdit / NotebookEdit |
 | `models` | `[[model, assistant messages], …]` |
 | `tokens` | summed `usage` fields (`output_tokens`, `cache_read_input_tokens`, …) |

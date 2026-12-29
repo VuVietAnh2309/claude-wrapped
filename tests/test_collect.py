@@ -108,6 +108,19 @@ def test_hours_weekdays_tools_languages(logs):
     assert dict(d["languages"]) == {"Python": 1, "Markdown": 1, "TypeScript": 1}
 
 
+def test_mcp_tools_count_as_one_label_without_server_names(tmp_path):
+    """mcp__<server>__<tool>: the server name is user-chosen (a company, a client), so it must not reach data.js."""
+    root = write_logs(tmp_path, [
+        assistant(ts(3, 9, 0), tools=[("mcp__acme-payroll__query_db", None), ("mcp__acme-payroll__export", None)]),
+        assistant(ts(3, 9, 5), tools=[("mcp__claude_ai_Gmail__search_threads", None), ("Bash", None)]),
+    ])
+    d = collect(root)
+    assert dict(d["tools"]) == {"MCP": 3, "Bash": 1}
+    write_data_js(d, tmp_path / "data.js")
+    text = (tmp_path / "data.js").read_text()
+    assert "acme" not in text and "Gmail" not in text and "mcp__" not in text
+
+
 def test_tokens_and_models(logs):
     d = collect(logs)
     assert d["tokens"] == {"input_tokens": 40, "output_tokens": 400, "cache_read_input_tokens": 4000}
